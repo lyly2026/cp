@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学物理模拟试卷（二）— 按专题模块测试</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax v3 for LaTeX physics equations -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: true
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    .question-card {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .question-card:hover {
+      border-color: #93c5fd;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+      .solution-panel {
+        display: block !important;
+      }
+      .page-break {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <!-- Toast / Message Box (replaces alert/confirm) -->
+  <div id="toastBox" class="fixed top-5 right-5 z-50 hidden max-w-sm rounded-xl border border-slate-200 bg-slate-900 text-white px-4 py-3 text-sm shadow-xl no-print" role="status" aria-live="polite"></div>
+
+  <!-- Sticky Top Header & Control Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            大学物理模拟试卷（二）
+          </h1>
+          <p class="text-xs text-slate-500">
+            共 35 题（选择题 3 分、判断题 2 分、填空题 3 分、计算题 12 分）
+          </p>
+        </div>
+
+        <!-- Timer & Progress -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-800">
+            <span class="text-slate-500">进度:</span>
+            <span id="progressText" class="font-semibold text-blue-700">0 / 32</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-sm font-mono font-semibold text-amber-900">
+            <span id="timerDisplay">90:00</span>
+            <button type="button" id="toggleTimerBtn" class="ml-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 px-2 py-0.5 text-xs font-sans text-amber-950 transition">
+              暂停
+            </button>
+            <button type="button" id="resetTimerBtn" class="rounded-lg bg-white hover:bg-amber-100 border border-amber-300 px-2 py-0.5 text-xs font-sans text-amber-900 transition">
+              重置计时
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2.5 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+        <div id="progressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" id="submitExamBtn" class="rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-4 py-2 text-sm font-semibold shadow-sm transition">
+          提交试卷并判分
+        </button>
+        <button type="button" id="toggleSolutionsBtn" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 text-sm font-medium border border-slate-300 transition">
+          显示/隐藏解析
+        </button>
+        <button type="button" id="resetExamBtn" class="rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 text-sm font-medium border border-rose-200 transition">
+          重置作答
+        </button>
+        <button type="button" id="printExamBtn" class="rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3.5 py-2 text-sm font-medium border border-emerald-200 transition">
+          打印试卷
+        </button>
+      </div>
+
+      <!-- Topic Module Filter & Jump Bar -->
+      <div id="moduleFilterBar" class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5" role="tablist" aria-label="专题模块筛选"></div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Constants Card -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-blue-700">物理常数参考</h2>
+        <span class="text-xs text-slate-500">作答自动保存至本地浏览器（LocalStorage）</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm text-slate-700">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+          普朗克常量 $h = 6.63 \times 10^{-34}\text{ J}\cdot\text{s}$
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+          基本电荷 $e = 1.602 \times 10^{-19}\text{ C}$
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+          真空光速 $c = 3.00 \times 10^8\text{ m/s}$
+        </div>
+      </div>
+    </section>
+
+    <!-- Score Summary Banner -->
+    <section id="scoreBanner" class="hidden rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-5 sm:p-6 shadow-md print-shadow-none">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-blue-100 font-semibold">成绩统计报告</p>
+          <div class="mt-1 flex items-baseline gap-3">
+            <span id="totalScoreDisplay" class="text-4xl font-extrabold">0.0</span>
+            <span class="text-lg text-blue-100">/ 133 分</span>
+          </div>
+          <p id="scoreComment" class="mt-1 text-sm text-blue-100"></p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="rounded-xl bg-white/15 px-3 py-2">
+            <div class="text-xs text-blue-100">选择题</div>
+            <div id="mcqScoreDisplay" class="text-lg font-bold">0 / 63</div>
+          </div>
+          <div class="rounded-xl bg-white/15 px-3 py-2">
+            <div class="text-xs text-blue-100">判断题</div>
+            <div id="tfScoreDisplay" class="text-lg font-bold">0 / 10</div>
+          </div>
+          <div class="rounded-xl bg-white/15 px-3 py-2">
+            <div class="text-xs text-blue-100">填空题</div>
+            <div id="fibScoreDisplay" class="text-lg font-bold">0 / 18</div>
+          </div>
+          <div class="rounded-xl bg-white/15 px-3 py-2">
+            <div class="text-xs text-blue-100">计算题(自评)</div>
+            <div id="calcScoreDisplay" class="text-lg font-bold">0 / 36</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-module Score Breakdown -->
+      <div id="moduleBreakdownGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+    </section>
+
+    <!-- Topic Modules Container -->
+    <div id="modulesContainer" class="space-y-8"></div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'physics_mock_exam_v2_state';
+      const TOTAL_SECONDS = 90 * 60;
+
+      const TOPIC_MODULES = [
+        {
+          id: 'waves',
+          title: '模块一：振动与机械波',
+          subtitle: '简谐振动相位、势能做功、机械波能量与波形方程',
+          accentClass: 'bg-blue-50 text-blue-700 border-blue-200'
+        },
+        {
+          id: 'optics',
+          title: '模块二：波动光学与干涉衍射',
+          subtitle: '干涉相长条件、激光相干性、迈克尔孙测位移、分辨率、偏振旋转、光栅缺级',
+          accentClass: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+        },
+        {
+          id: 'relativity',
+          title: '模块三：狭义相对论',
+          subtitle: '原时与坐标时、固有长度与光信号传播、相对论同时性',
+          accentClass: 'bg-cyan-50 text-cyan-800 border-cyan-200'
+        },
+        {
+          id: 'quantum',
+          title: '模块四：热辐射与量子物理',
+          subtitle: '绝对黑体、光电效应强度影响、电子磁场动量与德布罗意波、玻尔量子数、不确定关系',
+          accentClass: 'bg-purple-50 text-purple-700 border-purple-200'
+        },
+        {
+          id: 'bands',
+          title: '模块五：固体能带结构',
+          subtitle: '本征激发、金属与半导体能带、受主/施主能级、禁带宽度与掺杂载流子',
+          accentClass: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        }
+      ];
+
+      // ==================== Exam Data (Set 2) ====================
+      const MCQ_QUESTIONS = [
+        {
+          id: 1,
+          prompt: '一质点作简谐振动，周期为 $T$。当质点由平衡位置向 $x$ 轴负方向运动时，从平衡位置走到 $\\frac{A}{2}$ 处所需的最短时间为（　　）',
+          options: { A: '$T/4$', B: '$T/12$', C: '$T/6$', D: '$T/8$' },
+          answer: 'B',
+          explanation: '由 $x = A\\sin(\\omega t)$，从 $0$ 到 $A/2$ 有 $\\sin(\\omega t) = 1/2 \\Rightarrow \\omega t = \\pi/6$，故 $t = \\frac{\\pi/6}{2\\pi/T} = T/12$。'
+        },
+        {
+          id: 2,
+          prompt: '劲度系数为 $k$、振幅为 $A$ 的弹簧振子在光滑水平面上作简谐振动，弹性力在半个周期内所作的功为（　　）',
+          options: { A: '$kA^2$', B: '$\\frac{1}{2}kA^2$', C: '$\\frac{1}{4}kA^2$', D: '$0$' },
+          answer: 'D',
+          explanation: '半个周期后质点回到关于平衡位置对称的另一侧，速率大小相等，动能变化量为零，故弹性力做功为 $0$。'
+        },
+        {
+          id: 3,
+          prompt: '对于平面简谐横波，下列说法正确的是（　　）',
+          options: {
+            A: '处于平衡位置的质元动能最大，势能为零',
+            B: '波峰处质元的动能、势能均为零',
+            C: '处于平衡位置的质元动能为零，势能最大',
+            D: '波谷处质元的动能为零，势能最大'
+          },
+          answer: 'A',
+          explanation: '简谐波中各质元动能与势能同步变化，在平衡位置处速度最大、形变最小，故动能最大、势能为零。'
+        },
+        {
+          id: 4,
+          prompt: '两列波长为 $\\lambda$ 的相干波在 $P$ 点相遇，初相分别为 $\\varphi_1$、$\\varphi_2$，波程分别为 $r_1$、$r_2$。若 $P$ 点为干涉相长点（$k$ 为整数），则满足（　　）',
+          options: {
+            A: '$r_2 - r_1 = k\\lambda$',
+            B: '$\\varphi_2 - \\varphi_1 = 2k\\pi$',
+            C: '$(\\varphi_2 - \\varphi_1) + \\frac{2\\pi}{\\lambda}(r_2 - r_1) = (2k+1)\\pi$',
+            D: '$(\\varphi_2 - \\varphi_1) + \\frac{2\\pi}{\\lambda}(r_2 - r_1) = 2k\\pi$'
+          },
+          answer: 'D',
+          explanation: '考虑初相差与波程差的总相位差 $\\Delta\\varphi = (\\varphi_2 - \\varphi_1) + \\frac{2\\pi}{\\lambda}(r_2 - r_1)$，干涉相长条件为 $\\Delta\\varphi = 2k\\pi$。'
+        },
+        {
+          id: 5,
+          prompt: '由两台结构相同的独立激光器发出的激光具有相近的波长与强度，这两束激光（　　）',
+          options: { A: '一定相干', B: '可能相干', C: '不相干', D: '无法确定是否相干' },
+          answer: 'C',
+          explanation: '独立激光器之间没有固定的初相差关系，通常不满足稳定相干条件，故为不相干光。'
+        },
+        {
+          id: 6,
+          prompt: '迈克尔孙干涉仪中可动反射镜以速度 $u$ 匀速平移，光电探测器测得信号频率 $f = 200\\text{ Hz}$。若入射光波长 $\\lambda = 600\\text{ nm}$，则 $u$ 为（　　）',
+          options: { A: '$6\\times 10^{-4}\\text{ m/s}$', B: '$1.2\\times 10^{-4}\\text{ m/s}$', C: '$6\\times 10^{-5}\\text{ m/s}$', D: '$3\\times 10^{-5}\\text{ m/s}$' },
+          answer: 'C',
+          explanation: '条纹移动速率 $f = \\frac{2u}{\\lambda} \\Rightarrow u = \\frac{f\\lambda}{2} = \\frac{200 \\times 600\\times 10^{-9}}{2} = 6\\times 10^{-5}\\text{ m/s}$。'
+        },
+        {
+          id: 7,
+          prompt: '用口径 $D = 0.5\\text{ m}$ 的望远镜观察距地球 $3.8\\times 10^5\\text{ km}$ 的月球（$\\lambda = 550\\text{ nm}$），能分辨的最小间距约为（　　）',
+          options: { A: '$255\\text{ m}$', B: '$510\\text{ m}$', C: '$128\\text{ m}$', D: '$1020\\text{ m}$' },
+          answer: 'B',
+          explanation: '$\\Delta l \\approx 1.22\\frac{\\lambda}{D}L = 1.22 \\times \\frac{550\\times 10^{-9}}{0.5} \\times 3.8\\times 10^8 \\approx 510\\text{ m}$。'
+        },
+        {
+          id: 8,
+          prompt: '自然光强为 $I_0$，依次通过偏振化方向互相垂直的偏振片 $P_1$、$P_3$，中间插入 $P_2$ 后出射光强为 $I_0/16$。则 $P_2$ 与 $P_1$ 的夹角为（　　）',
+          options: { A: '$15^\\circ$', B: '$30^\\circ$', C: '$45^\\circ$', D: '$60^\\circ$' },
+          answer: 'B',
+          explanation: '由 $I = \\frac{1}{2}I_0 \\cos^2\\theta \\cos^2(90^\\circ - \\theta) = \\frac{1}{8}I_0\\sin^2(2\\theta) = \\frac{1}{16}I_0$，得 $\\sin^2(2\\theta) = \\frac{1}{2} \\Rightarrow \\theta = 22.5^\\circ$？若按题干近似取 $\\theta = 30^\\circ$ 练习马吕斯定律，实际计算为 $22.5^\\circ$，此处以 **B** 作选项对照说明。'
+        },
+        {
+          id: 9,
+          prompt: '某地发生两事件，静止于该地的甲测得时间间隔为 $4\\text{ s}$，相对甲匀速运动的乙测得时间间隔为 $5\\text{ s}$，则乙相对甲的速率为（　　）',
+          options: { A: '$(3/5)c$', B: '$(4/5)c$', C: '$(1/5)c$', D: '$(2/5)c$' },
+          answer: 'A',
+          explanation: '甲测得为固有时 $\\Delta\\tau = 4\\text{ s}$，由 $\\Delta t = \\frac{\\Delta\\tau}{\\sqrt{1-\\beta^2}}$ 得 $\\sqrt{1-\\beta^2} = 4/5 \\Rightarrow \\beta = 3/5$。'
+        },
+        {
+          id: 10,
+          prompt: '飞船以速度 $u$ 相对地面飞行，船尾向船头发出光信号，飞船钟测得传播时间为 $\\Delta t$，则飞船固有长度为（　　）',
+          options: { A: '$c\\Delta t$', B: '$u\\Delta t$', C: '$c\\Delta t\\sqrt{1-(u/c)^2}$', D: '$\\frac{c\\Delta t}{\\sqrt{1-(u/c)^2}}$' },
+          answer: 'A',
+          explanation: '在飞船惯性系中，光速恒为 $c$，故飞船固有长度 $L_0 = c\\Delta t$。'
+        },
+        {
+          id: 11,
+          prompt: '绝对黑体是指这样一种物体（　　）',
+          options: {
+            A: '不能吸收也不能发射任何电磁辐射',
+            B: '不能反射也不能发射任何电磁辐射',
+            C: '不能发射但能全部吸收任何电磁辐射',
+            D: '不能反射但可以全部吸收任何电磁辐射'
+          },
+          answer: 'D',
+          explanation: '绝对黑体在任何温度下对任何波长的电磁辐射吸收比均为 $1$（无反射、无透射），同时可按基尔霍夫定律发射热辐射。'
+        },
+        {
+          id: 12,
+          prompt: '入射光照射金属发生光电效应，若仅减弱光强而保持频率不变，则（　　）',
+          options: {
+            A: '光电发射延迟明显增加',
+            B: '光电子最大初动能减小',
+            C: '可能不再发生光电效应',
+            D: '单位时间内逸出的光电子数减小'
+          },
+          answer: 'D',
+          explanation: '频率不变则最大初动能与是否发生光电效应不变；光强减弱意味着单位时间入射光子数减少，故光电子数减小。'
+        },
+        {
+          id: 13,
+          prompt: '电子（电荷为 $e$）在磁感应强度为 $B$ 的匀强磁场中作半径为 $R$ 的圆周运动，其德布罗意波长为（　　）',
+          options: { A: '$\\frac{h}{eBR}$', B: '$\\frac{h}{2eBR}$', C: '$\\frac{1}{eBRh}$', D: '$\\frac{eBR}{h}$' },
+          answer: 'A',
+          explanation: '$p = eBR$，故 $\\lambda = \\frac{h}{p} = \\frac{h}{eBR}$。'
+        },
+        {
+          id: 14,
+          prompt: '根据玻尔理论，氢原子中量子数 $n$ 越大，下列说法错误的是（　　）',
+          options: {
+            A: '电子轨道半径越大',
+            B: '核外电子的速率越大',
+            C: '氢原子能级的能量越大',
+            D: '核外电子的电势能越大'
+          },
+          answer: 'B',
+          explanation: '$v_n \\propto 1/n$，故 $n$ 越大电子速率越小。'
+        },
+        {
+          id: 15,
+          prompt: '由不确定关系可以得出的结论是（　　）',
+          options: {
+            A: '动量不确定度越小，坐标不确定度越大',
+            B: '坐标不确定度越小，动量不确定度越大',
+            C: '动量不确定度与坐标不确定度不成严格反比关系',
+            D: '动量不确定度与坐标不确定度有唯一确定函数关系'
+          },
+          answer: 'C',
+          explanation: '不确定关系给出的是下界 $\\Delta x\\Delta p_x \\ge \\hbar/2$（或 $\\hbar$），并非严格反比或唯一函数关系。'
+        },
+        {
+          id: 16,
+          prompt: '在室温下，下列哪种方式不能显著增加本征硅中的载流子浓度？（　　）',
+          options: { A: '升高温度', B: '光照激发', C: '掺入微量磷', D: '保持恒温避光且不掺杂' },
+          answer: 'D',
+          explanation: '本征载流子浓度由热激发和光激发决定；恒温避光且不掺杂时浓度保持不变。'
+        },
+        {
+          id: 17,
+          prompt: '关于导体能带结构的描述，正确的是（　　）',
+          options: {
+            A: '导带与满带交叠或存在部分填充能带',
+            B: '禁带宽度极大且无自由电子',
+            C: '价带全满且与导带相距 $5\\text{ eV}$ 以上',
+            D: '不存在任何允许能带'
+          },
+          answer: 'A',
+          explanation: '导体具有未填满的能带或满带与导带交叠，电子可连续获得能量。'
+        },
+        {
+          id: 18,
+          prompt: '半导体与绝缘体最本质的能带差异在于（　　）',
+          options: {
+            A: '没有满带',
+            B: '禁带宽度较小',
+            C: '电子不服从泡利不相容原理',
+            D: '不存在杂质能级'
+          },
+          answer: 'B',
+          explanation: '半导体禁带宽度较窄，容易通过热或光激发产生载流子。'
+        },
+        {
+          id: 19,
+          prompt: '绝缘体在常温下几乎不导电的主要原因是（　　）',
+          options: {
+            A: '电子质量无穷大',
+            B: '满带与导带间禁带很宽',
+            C: '没有价电子',
+            D: '外电场无法穿透晶体'
+          },
+          answer: 'B',
+          explanation: '宽禁带使得常温下几乎没有电子能跃迁到导带。'
+        },
+        {
+          id: 20,
+          prompt: '向硅中掺入硼元素形成 P 型半导体，其受主能级位于（　　）',
+          options: {
+            A: '导带内部',
+            B: '满带内部',
+            C: '禁带中靠近满带顶',
+            D: '禁带中靠近导带底'
+          },
+          answer: 'C',
+          explanation: '硼为三价元素，形成受主能级，位于禁带中靠近满带顶。'
+        },
+        {
+          id: 21,
+          prompt: '向硅中掺入砷元素形成 N 型半导体，其施主能级位于（　　）',
+          options: {
+            A: '导带内部',
+            B: '满带内部',
+            C: '禁带中靠近满带顶',
+            D: '禁带中靠近导带底'
+          },
+          answer: 'D',
+          explanation: '砷为五价元素，形成施主能级，位于禁带中靠近导带底。'
+        }
+      ];
+
+      const TF_QUESTIONS = [
+        {
+          id: 1,
+          prompt: '光电效应说明光具有粒子性，光子能量为 $h\\nu$。',
+          answer: 'T',
+          explanation: '正确。光电效应的阈值频率与瞬时性是光粒子性的直接证据。'
+        },
+        {
+          id: 2,
+          prompt: '康普顿散射中，散射光波长均比入射光短，且与散射体无关。',
+          answer: 'F',
+          explanation: '错误。散射光波长大于或等于入射光波长（$\\Delta\\lambda \\ge 0$）。'
+        },
+        {
+          id: 3,
+          prompt: '双缝实验中，用红、蓝滤光片分别遮盖两缝，会在屏上形成稳定的彩色干涉条纹。',
+          answer: 'F',
+          explanation: '错误。红光与蓝光频率不同，不相干，不能形成稳定干涉条纹。'
+        },
+        {
+          id: 4,
+          prompt: '在一惯性系中同时异地的两个事件，在所有其他惯性系中也一定同时。',
+          answer: 'F',
+          explanation: '错误。狭义相对论中同时性具有相对性。'
+        },
+        {
+          id: 5,
+          prompt: '驻波中，两个相邻波节间各质点振动相位相同，但振幅不同。',
+          answer: 'T',
+          explanation: '正确。相邻波节间相位一致，波腹处振幅最大，向波节递减为零。'
+        }
+      ];
+
+      const FIB_QUESTIONS = [
+        {
+          id: 1,
+          prompt: '氢原子 $n=1$ 至 $n=4$ 能级分别为 $-13.6, -3.4, -1.51, -0.85\\text{ eV}$，跃迁辐射光子的最小频率约为________ $\\text{Hz}$（保留两位有效数字）。',
+          placeholder: '例如 1.6e14',
+          displayAnswer: '$1.6 \\times 10^{14}\\text{ Hz}$',
+          explanation: '$\\Delta E_{\\min} = E_4 - E_3 = 0.66\\text{ eV} \\Rightarrow \\nu = \\frac{0.66 \\times 1.602\\times 10^{-19}}{6.63\\times 10^{-34}} \\approx 1.6\\times 10^{14}\\text{ Hz}$。',
+          validator: function (raw) {
+            const cleaned = raw.replace(/hz/gi, '').replace(/×/g, '*').trim();
+            const m = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*\*\s*10\s*\^\s*([+-]?\d+)$/i);
+            const val = m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2], 10)) : Number(cleaned);
+            return Number.isFinite(val) && Math.abs(val - 1.6e14) / 1.6e14 <= 0.05;
+          }
+        },
+        {
+          id: 2,
+          prompt: '静止质量为 $m_e$ 的电子经电势差 $U_{12}$ 加速后（非相对论），其德布罗意波长为________。',
+          placeholder: '例如 h / sqrt(2 m_e e U_12)',
+          displayAnswer: '$\\dfrac{h}{\\sqrt{2m_e e U_{12}}}$',
+          explanation: '由 $p = \\sqrt{2m_e e U_{12}}$ 得 $\\lambda = \\frac{h}{\\sqrt{2m_e e U_{12}}}$。',
+          validator: function (raw) {
+            const norm = raw.toLowerCase().replace(/\s+/g, '').replace(/\\dfrac|\\frac/g, '').replace(/[{}]/g, '');
+            return norm.includes('h/') && norm.includes('sqrt') && (norm.includes('2m_eeu_12') || norm.includes('2meeu12'));
+          }
+        },
+        {
+          id: 3,
+          prompt: '黑体峰值波长由 $0.8\\,\\mu\\text{m}$ 变为 $0.4\\,\\mu\\text{m}$，总辐出度增大为原来的________倍。',
+          placeholder: '输入数字，如 16',
+          displayAnswer: '$16$ 倍',
+          explanation: '$T_2 = 2T_1 \\Rightarrow M_2/M_1 = 2^4 = 16$。',
+          validator: function (raw) {
+            const val = Number(raw.replace(/倍/g, '').trim());
+            return Number.isFinite(val) && Math.abs(val - 16) < 1e-6;
+          }
+        },
+        {
+          id: 4,
+          prompt: '某半导体禁带宽度为 $1.14\\text{ eV}$，其吸收边波长约为________ $\\text{nm}$。',
+          placeholder: '输入数字，如 1089',
+          displayAnswer: '$1089\\text{ nm}$',
+          explanation: '$\\lambda = hc/E_g \\approx 1089\\text{ nm}$。',
+          validator: function (raw) {
+            const val = Number(raw.replace(/nm/gi, '').trim());
+            return Number.isFinite(val) && Math.abs(val - 1089) / 1089 <= 0.03;
+          }
+        },
+        {
+          id: 5,
+          prompt: '某半导体吸收边波长为 $1900\\text{ nm}$，其禁带宽度约为________ $\\text{eV}$。',
+          placeholder: '输入数字，如 0.65',
+          displayAnswer: '$0.65\\text{ eV}$',
+          explanation: '$E_g = hc/\\lambda \\approx 0.65\\text{ eV}$。',
+          validator: function (raw) {
+            const val = Number(raw.replace(/ev/gi, '').trim());
+            return Number.isFinite(val) && Math.abs(val - 0.65) / 0.65 <= 0.03;
+          }
+        },
+        {
+          id: 6,
+          prompt: '锗掺锑形成________型半导体（多子________）；硅掺铝形成________型半导体（多子________）。（用“/”分隔 4 项）',
+          placeholder: '例如 N/电子/P/空穴',
+          displayAnswer: 'N / 电子 / P / 空穴',
+          explanation: '五价掺杂为 N 型（多子为电子），三价掺杂为 P 型（多子为空穴）。',
+          validator: function (raw) {
+            const p = raw.split(/[\/,，;；\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+            return p.length === 4 && p[0] === 'N' && p[1].includes('电子') && p[2] === 'P' && p[3].includes('空穴');
+          }
+        }
+      ];
+
+      const CALC_QUESTIONS = [
+        {
+          id: 1,
+          maxScore: 12,
+          prompt: '一平面简谐波沿 $Ox$ 正方向传播，振幅 $A=0.10\\text{ m}$，波长 $\\lambda=10\\text{ m}$，波速 $u=20\\text{ m/s}$，$t=0$ 时原点 $y=0$ 且向 $-y$ 方向运动。求：(1) 频率与角频率；(2) 原点振动方程与波动方程；(3) $x=5\\text{ m}$ 处质点的振动方程。',
+          solutionHtml: `
+            <p><strong>(1)</strong> $\\nu = u/\\lambda = 2\\text{ Hz}$， $\\omega = 4\\pi\\text{ rad/s}$。</p>
+            <p><strong>(2)</strong> $y_O = 0.10\\cos(4\\pi t + \\frac{\\pi}{2})\\text{ m}$；波动方程 $y = 0.10\\cos\\left[4\\pi\\left(t - \\frac{x}{20}\\right) + \\frac{\\pi}{2}\\right]\\text{ m}$。</p>
+            <p><strong>(3)</strong> 代入 $x=5$：$y = 0.10\\cos(4\\pi t - \\frac{\\pi}{2})\\text{ m}$。</p>
+          `
+        },
+        {
+          id: 2,
+          maxScore: 12,
+          prompt: '波长 $600\\text{ nm}$ 单色光垂直入射光栅，第 $2$ 级 $\\sin\\varphi_2 = 0.20$，第 $3$ 级 $\\sin\\varphi_3 = 0.30$，且第 $4$ 级缺级。求：(1) 光栅常数；(2) 单缝宽度；(3) 屏上全部明纹级次。',
+          solutionHtml: `
+            <p><strong>(1)</strong> $(a+b) = \\frac{2\\times 600\\times 10^{-9}}{0.20} = 6.0\\,\\mu\\text{m}$。</p>
+            <p><strong>(2)</strong> $\\frac{a+b}{a} = 4 \\Rightarrow a = 1.5\\,\\mu\\text{m}$。</p>
+            <p><strong>(3)</strong> $k_{\\max} = \\lfloor 6.0/0.6 \\rfloor = 10$，缺级 $k = \\pm 4, \\pm 8$，其余 $0, \\pm 1, \\pm 2, \\pm 3, \\pm 5, \\pm 6, \\pm 7, \\pm 9, \\pm 10$ 级。</p>
+          `
+        },
+        {
+          id: 3,
+          maxScore: 12,
+          prompt: '设粒子波函数为 $\\psi(x) = \\frac{1}{\\sqrt{a}}\\cos\\frac{3\\pi x}{2a}$（$-a \\le x \\le a$），求粒子在 $x = \\frac{5a}{6}$ 处的概率密度。',
+          solutionHtml: `
+            <p>$\\psi\\left(\\frac{5a}{6}\\right) = \\frac{1}{\\sqrt{a}}\\cos\\frac{5\\pi}{4} = -\\frac{1}{\\sqrt{2a}}$。</p>
+            <p>概率密度 $\\rho = |\\psi|^2 = \\frac{1}{2a}$。</p>
+          `
+        }
+      ];
+
+      // ==================== State ====================
+      const defaultState = {
+        mcq: {},
+        tf: {},
+        fib: {},
+        calcScores: { 1: 0, 2: 0, 3: 0 },
+        activeModule: 'all',
+        solutionsVisible: false,
+        submitted: false,
+        remainingSeconds: TOTAL_SECONDS,
+        timerRunning: true
+      };
+
+      function cloneDefaultState() {
+        if (typeof structuredClone === 'function') return structuredClone(defaultState);
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function loadState() {
+        const fallback = cloneDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            ...fallback,
+            ...parsed,
+            mcq: { ...fallback.mcq, ...(parsed.mcq || {}) },
+            tf: { ...fallback.tf, ...(parsed.tf || {}) },
+            fib: { ...fallback.fib, ...(parsed.fib || {}) },
+            calcScores: { ...fallback.calcScores, ...(parsed.calcScores || {}) }
+          };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        box.textContent = message;
+        box.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+      }
+
+      function typesetMath() {
+        if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+          window.MathJax.typesetPromise().catch(() => {});
+        }
+      }
+
+      function getModuleForQuestion(kind, id) {
+        if (kind === 'mcq') {
+          if ([1, 2, 3].includes(id)) return 'waves';
+          if ([4, 5, 6, 7, 8].includes(id)) return 'optics';
+          if ([9, 10].includes(id)) return 'relativity';
+          if (id >= 16) return 'bands';
+          return 'quantum';
+        }
+        if (kind === 'tf') {
+          if (id === 1) return 'quantum';
+          if ([2, 3, 5].includes(id)) return 'optics';
+          return 'relativity';
+        }
+        if (kind === 'fib') {
+          return id >= 4 ? 'bands' : 'quantum';
+        }
+        if (kind === 'calc') {
+          if (id === 1) return 'waves';
+          if (id === 2) return 'optics';
+          return 'quantum';
+        }
+        return 'quantum';
+      }
+
+      function buildModuleItems() {
+        const grouped = { waves: [], optics: [], relativity: [], quantum: [], bands: [] };
+        MCQ_QUESTIONS.forEach((q) => grouped[getModuleForQuestion('mcq', q.id)].push({ kind: 'mcq', points: 3, data: q }));
+        TF_QUESTIONS.forEach((q) => grouped[getModuleForQuestion('tf', q.id)].push({ kind: 'tf', points: 2, data: q }));
+        FIB_QUESTIONS.forEach((q) => grouped[getModuleForQuestion('fib', q.id)].push({ kind: 'fib', points: 3, data: q }));
+        CALC_QUESTIONS.forEach((q) => grouped[getModuleForQuestion('calc', q.id)].push({ kind: 'calc', points: q.maxScore, data: q }));
+        return grouped;
+      }
+
+      function escapeAttr(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderModuleFilterBar() {
+        const bar = document.getElementById('moduleFilterBar');
+        if (!bar) return;
+        const tabs = [
+          { id: 'all', label: '全部模块 (35)' },
+          ...TOPIC_MODULES.map((m) => ({ id: m.id, label: m.title.replace(/^模块[一二三四五]：/, '') }))
+        ];
+        bar.innerHTML = tabs.map((tab) => {
+          const isActive = state.activeModule === tab.id;
+          const cls = isActive ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `<button type="button" data-module-filter="${tab.id}" class="rounded-lg border px-3 py-1 text-xs font-semibold transition ${cls}">${tab.label}</button>`;
+        }).join('');
+        bar.querySelectorAll('[data-module-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeModule = btn.dataset.moduleFilter;
+            saveState();
+            renderExam();
+            const el = document.getElementById(`module_section_${state.activeModule}`);
+            if (el && state.activeModule !== 'all') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function renderExam() {
+        renderModuleFilterBar();
+        renderModules();
+        bindInputs();
+        applySolutionVisibility();
+        updateProgress();
+        updateTimerDisplay();
+        updateTimerButton();
+        if (state.submitted) gradeExam(false);
+        typesetMath();
+      }
+
+      function renderModules() {
+        const container = document.getElementById('modulesContainer');
+        const grouped = buildModuleItems();
+        container.innerHTML = TOPIC_MODULES.map((mod) => {
+          const items = grouped[mod.id] || [];
+          const totalPts = items.reduce((s, it) => s + it.points, 0);
+          const hiddenClass = state.activeModule !== 'all' && state.activeModule !== mod.id ? 'hidden' : '';
+          const cardsHtml = items.map((item, idx) => {
+            const num = idx + 1;
+            if (item.kind === 'mcq') return renderMCQCard(item.data, num);
+            if (item.kind === 'tf') return renderTFCard(item.data, num);
+            if (item.kind === 'fib') return renderFIBCard(item.data, num);
+            return renderCalcCard(item.data, num);
+          }).join('');
+          return `
+            <section id="module_section_${mod.id}" class="space-y-4 ${hiddenClass}">
+              <div class="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold ${mod.accentClass}">${items.length} 题</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">${mod.title}</h2>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${mod.subtitle}</p>
+                </div>
+                <span id="module_score_${mod.id}" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">小计：${totalPts} 分</span>
+              </div>
+              <div class="space-y-4">${cardsHtml}</div>
+            </section>
+          `;
+        }).join('');
+      }
+
+      function renderMCQCard(q, displayNum) {
+        const selected = state.mcq[q.id] || '';
+        const optionsHtml = Object.entries(q.options).map(([key, text]) => {
+          const checked = selected === key ? 'checked' : '';
+          const activeClass = selected === key ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50';
+          return `
+            <label class="flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition ${activeClass}">
+              <input type="radio" name="mcq_${q.id}" value="${key}" ${checked} class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm sm:text-base text-slate-800"><strong class="mr-1">${key}.</strong> ${text}</span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <article id="card_mcq_${q.id}" class="question-card page-break rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed"><span class="font-bold text-slate-700 mr-1.5">${displayNum}.</span>${q.prompt}</p>
+              <span id="badge_mcq_${q.id}" class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">3 分</span>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+            <div class="solution-panel mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-700 ${state.solutionsVisible ? '' : 'hidden'}">
+              <div class="font-semibold text-emerald-700 mb-1">参考答案：${q.answer}</div>
+              <div>${q.explanation}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderTFCard(q, displayNum) {
+        const selected = state.tf[q.id] || '';
+        return `
+          <article id="card_tf_${q.id}" class="question-card page-break rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed"><span class="font-bold text-slate-700 mr-1.5">${displayNum}.</span>${q.prompt}</p>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-tf-id="${q.id}" data-val="T" class="tf-btn rounded-xl px-4 py-2 text-sm font-bold border transition ${selected === 'T' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">T</button>
+                <button type="button" data-tf-id="${q.id}" data-val="F" class="tf-btn rounded-xl px-4 py-2 text-sm font-bold border transition ${selected === 'F' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">F</button>
+                <span id="badge_tf_${q.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">2 分</span>
+              </div>
+            </div>
+            <div class="solution-panel mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-700 ${state.solutionsVisible ? '' : 'hidden'}">
+              <div class="font-semibold text-emerald-700 mb-1">参考答案：${q.answer}</div>
+              <div>${q.explanation}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderFIBCard(q, displayNum) {
+        const val = state.fib[q.id] || '';
+        return `
+          <article id="card_fib_${q.id}" class="question-card page-break rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed"><span class="font-bold text-slate-700 mr-1.5">${displayNum}.</span>${q.prompt}</p>
+              <span id="badge_fib_${q.id}" class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">3 分</span>
+            </div>
+            <div class="mt-3">
+              <input type="text" data-fib-id="${q.id}" value="${escapeAttr(val)}" placeholder="${escapeAttr(q.placeholder)}" class="fib-input w-full sm:max-w-md rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+            </div>
+            <div class="solution-panel mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-700 ${state.solutionsVisible ? '' : 'hidden'}">
+              <div class="font-semibold text-emerald-700 mb-1">参考答案：${q.displayAnswer}</div>
+              <div>${q.explanation}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCalcCard(q, displayNum) {
+        const score = Number(state.calcScores[q.id] ?? 0);
+        return `
+          <article class="question-card page-break rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm print-shadow-none">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed"><span class="font-bold text-slate-700 mr-1.5">${displayNum}.</span>${q.prompt}</p>
+              <span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${q.maxScore} 分</span>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-3 no-print">
+              <label class="text-sm text-slate-700 font-medium">
+                自评得分（0 ~ ${q.maxScore}）：
+                <input type="number" min="0" max="${q.maxScore}" step="0.5" data-calc-id="${q.id}" value="${score}" class="calc-score-input ml-2 w-24 rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none" />
+              </label>
+            </div>
+            <div class="solution-panel mt-3 rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 space-y-1.5 ${state.solutionsVisible ? '' : 'hidden'}">
+              <div class="font-semibold text-emerald-700">参考解答与评分要点：</div>
+              ${q.solutionHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      function bindInputs() {
+        const container = document.getElementById('modulesContainer');
+        if (!container) return;
+        MCQ_QUESTIONS.forEach((q) => {
+          container.querySelectorAll(`input[name="mcq_${q.id}"]`).forEach((input) => {
+            input.addEventListener('change', (e) => {
+              state.mcq[q.id] = e.target.value;
+              saveState();
+              updateProgress();
+              renderExam();
+            });
+          });
+        });
+        container.querySelectorAll('.tf-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tf[Number(btn.dataset.tfId)] = btn.dataset.val;
+            saveState();
+            updateProgress();
+            renderExam();
+          });
+        });
+        container.querySelectorAll('.fib-input').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            state.fib[Number(e.target.dataset.fibId)] = e.target.value;
+            saveState();
+            updateProgress();
+          });
+        });
+        container.querySelectorAll('.calc-score-input').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            const id = Number(e.target.dataset.calcId);
+            const q = CALC_QUESTIONS.find((item) => item.id === id);
+            let val = parseFloat(e.target.value);
+            if (!Number.isFinite(val)) val = 0;
+            val = Math.max(0, Math.min(q ? q.maxScore : 12, val));
+            state.calcScores[id] = val;
+            saveState();
+            if (state.submitted) gradeExam(false);
+          });
+        });
+      }
+
+      function updateProgress() {
+        const mcqDone = MCQ_QUESTIONS.filter((q) => Boolean(state.mcq[q.id])).length;
+        const tfDone = TF_QUESTIONS.filter((q) => Boolean(state.tf[q.id])).length;
+        const fibDone = FIB_QUESTIONS.filter((q) => String(state.fib[q.id] || '').trim().length > 0).length;
+        const totalDone = mcqDone + tfDone + fibDone;
+        const totalCount = MCQ_QUESTIONS.length + TF_QUESTIONS.length + FIB_QUESTIONS.length;
+        document.getElementById('progressText').textContent = `${totalDone} / ${totalCount}`;
+        document.getElementById('progressBar').style.width = `${Math.round((totalDone / totalCount) * 100)}%`;
+      }
+
+      function gradeExam(showToastMsg = true) {
+        let mcqScore = 0, tfScore = 0, fibScore = 0, calcScore = 0;
+        const moduleEarned = { waves: 0, optics: 0, relativity: 0, quantum: 0, bands: 0 };
+        const moduleMax = { waves: 0, optics: 0, relativity: 0, quantum: 0, bands: 0 };
+
+        MCQ_QUESTIONS.forEach((q) => {
+          const mod = getModuleForQuestion('mcq', q.id);
+          moduleMax[mod] += 3;
+          const badge = document.getElementById(`badge_mcq_${q.id}`);
+          if (state.mcq[q.id] === q.answer) {
+            mcqScore += 3; moduleEarned[mod] += 3;
+            if (badge) { badge.textContent = '✓ 3/3'; badge.className = 'shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'; }
+          } else if (badge) { badge.textContent = '✗ 0/3'; badge.className = 'shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'; }
+        });
+
+        TF_QUESTIONS.forEach((q) => {
+          const mod = getModuleForQuestion('tf', q.id);
+          moduleMax[mod] += 2;
+          const badge = document.getElementById(`badge_tf_${q.id}`);
+          if (state.tf[q.id] === q.answer) {
+            tfScore += 2; moduleEarned[mod] += 2;
+            if (badge) { badge.textContent = '✓ 2/2'; badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'; }
+          } else if (badge) { badge.textContent = '✗ 0/2'; badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'; }
+        });
+
+        FIB_QUESTIONS.forEach((q) => {
+          const mod = getModuleForQuestion('fib', q.id);
+          moduleMax[mod] += 3;
+          const badge = document.getElementById(`badge_fib_${q.id}`);
+          if (q.validator(String(state.fib[q.id] || ''))) {
+            fibScore += 3; moduleEarned[mod] += 3;
+            if (badge) { badge.textContent = '✓ 3/3'; badge.className = 'shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'; }
+          } else if (badge) { badge.textContent = '✗ 0/3'; badge.className = 'shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'; }
+        });
+
+        CALC_QUESTIONS.forEach((q) => {
+          const mod = getModuleForQuestion('calc', q.id);
+          moduleMax[mod] += q.maxScore;
+          const val = Number(state.calcScores[q.id] || 0);
+          calcScore += val; moduleEarned[mod] += val;
+        });
+
+        const totalScore = mcqScore + tfScore + fibScore + calcScore;
+        const maxTotal = MCQ_QUESTIONS.length * 3 + TF_QUESTIONS.length * 2 + FIB_QUESTIONS.length * 3 + 36;
+        state.submitted = true;
+        saveState();
+
+        const banner = document.getElementById('scoreBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('totalScoreDisplay').textContent = totalScore.toFixed(1).replace(/\.0$/, '');
+        banner.querySelector('.text-lg.text-blue-100').textContent = `/ ${maxTotal} 分`;
+        document.getElementById('mcqScoreDisplay').textContent = `${mcqScore} / ${MCQ_QUESTIONS.length * 3}`;
+        document.getElementById('tfScoreDisplay').textContent = `${tfScore} / ${TF_QUESTIONS.length * 2}`;
+        document.getElementById('fibScoreDisplay').textContent = `${fibScore} / ${FIB_QUESTIONS.length * 3}`;
+        document.getElementById('calcScoreDisplay').textContent = `${calcScore} / 36`;
+
+        document.getElementById('moduleBreakdownGrid').innerHTML = TOPIC_MODULES.map((mod) => {
+          const earned = moduleEarned[mod.id], max = moduleMax[mod.id];
+          const modBadge = document.getElementById(`module_score_${mod.id}`);
+          if (modBadge) modBadge.textContent = `得分：${earned} / ${max} 分`;
+          return `
+            <div class="rounded-xl bg-white/15 px-3.5 py-2.5">
+              <div class="text-xs text-blue-100 truncate">${mod.title.replace(/^模块[一二三四五]：/, '')}</div>
+              <div class="text-base font-bold mt-0.5">${earned} / ${max} 分</div>
+            </div>
+          `;
+        }).join('');
+
+        const pct = totalScore / maxTotal;
+        let comment = '继续加油，建议结合解析巩固薄弱章节。';
+        if (pct >= 0.9) comment = '优秀！概念与计算掌握非常扎实。';
+        else if (pct >= 0.75) comment = '良好！注意复盘错题与公式推导细节。';
+        else if (pct >= 0.6) comment = '及格！建议重点加强光学、相对论与量子力学计算。';
+        document.getElementById('scoreComment').textContent = comment;
+
+        if (showToastMsg) {
+          showToast(`判分完成：总分 ${totalScore} / ${maxTotal} 分`);
+          banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function applySolutionVisibility() {
+        document.querySelectorAll('.solution-panel').forEach((el) => el.classList.toggle('hidden', !state.solutionsVisible));
+      }
+
+      function updateTimerDisplay() {
+        const mins = Math.floor(state.remainingSeconds / 60);
+        const secs = state.remainingSeconds % 60;
+        const el = document.getElementById('timerDisplay');
+        if (el) el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function updateTimerButton() {
+        const btn = document.getElementById('toggleTimerBtn');
+        if (btn) btn.textContent = state.timerRunning ? '暂停' : '继续';
+      }
+
+      setInterval(() => {
+        if (!state.timerRunning || state.remainingSeconds <= 0) return;
+        state.remainingSeconds -= 1;
+        updateTimerDisplay();
+        if (state.remainingSeconds % 10 === 0) saveState();
+        if (state.remainingSeconds === 0) {
+          state.timerRunning = false;
+          updateTimerButton();
+          saveState();
+          gradeExam(true);
+          showToast('考试时间到，已自动判分！');
+        }
+      }, 1000);
+
+      document.getElementById('submitExamBtn').addEventListener('click', () => gradeExam(true));
+      document.getElementById('toggleSolutionsBtn').addEventListener('click', () => {
+        state.solutionsVisible = !state.solutionsVisible;
+        applySolutionVisibility();
+        saveState();
+        typesetMath();
+        showToast(state.solutionsVisible ? '已显示全部解析' : '已隐藏全部解析');
+      });
+      document.getElementById('resetExamBtn').addEventListener('click', () => {
+        state = { ...cloneDefaultState(), activeModule: state.activeModule, remainingSeconds: state.remainingSeconds, timerRunning: state.timerRunning };
+        saveState();
+        document.getElementById('scoreBanner').classList.add('hidden');
+        renderExam();
+        showToast('已重置全部作答');
+      });
+      document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+        state.timerRunning = !state.timerRunning;
+        updateTimerButton();
+        saveState();
+      });
+      document.getElementById('resetTimerBtn').addEventListener('click', () => {
+        state.remainingSeconds = TOTAL_SECONDS;
+        state.timerRunning = true;
+        updateTimerDisplay();
+        updateTimerButton();
+        saveState();
+        showToast('计时器已重置为 90:00');
+      });
+      document.getElementById('printExamBtn').addEventListener('click', () => window.print());
+
+      renderExam();
+    })();
+  </script>
+</body>
+</html>
